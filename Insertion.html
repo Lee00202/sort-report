@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>插入排序法 - 11428136</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --accent: #a78bfa; }
+        body { background-color: var(--bg); color: #f1f5f9; padding-bottom: 50px; font-family: sans-serif; }
+        .hero { background: linear-gradient(135deg, #8b5cf6, #4c1d95); padding: 30px 0; text-align: center; margin-bottom: 25px; }
+        .card-custom { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #334155; }
+        .algo-title { color: var(--accent); border-left: 4px solid var(--accent); padding-left: 10px; }
+        #chartContainer { height: 300px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1>📌 插入排序法 Insertion Sort</h1>
+            <p>學號：11428136</p>
+            <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill">← 回到首頁</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card-custom">
+            <h2 class="algo-title h5">一、 操作原理</h2>
+            <p>逐一將未排序的元素取出，插入到已排序序列中的正確位置，直到所有元素排序完成。</p>
+        </section>
+
+        <section class="card-custom">
+            <h2 class="algo-title h5">二、 視覺化模擬</h2>
+            <div class="mb-3">
+                <button class="btn btn-primary" style="background-color: #8b5cf6;" onclick="startInsertionSort()">開始排序</button>
+                <button class="btn btn-outline-light" onclick="reset()">重置</button>
+            </div>
+            <div id="chartContainer"><canvas id="sortChart"></canvas></div>
+        </section>
+    </main>
+
+    <script>
+        let myChart;
+        let data = [64, 34, 25, 12, 22, 11, 90];
+
+        function init() {
+            const ctx = document.getElementById('sortChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(String),
+                    datasets: [{ data: data, backgroundColor: '#38bdf8', borderRadius: 5 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        async function startInsertionSort() {
+            let n = data.length;
+            for (let i = 1; i < n; i++) {
+                let key = data[i];
+                let j = i - 1;
+                
+                myChart.data.datasets[0].backgroundColor = data.map((_, idx) => idx === i ? '#facc15' : '#38bdf8');
+                myChart.update();
+                await new Promise(r => setTimeout(r, 400));
+
+                while (j >= 0 && data[j] > key) {
+                    data[j + 1] = data[j];
+                    myChart.data.datasets[0].data = data;
+                    myChart.data.datasets[0].backgroundColor = data.map((_, idx) => idx === j ? '#fb923c' : '#38bdf8');
+                    myChart.update();
+                    await new Promise(r => setTimeout(r, 400));
+                    j--;
+                }
+                data[j + 1] = key;
+                myChart.data.datasets[0].data = data;
+                myChart.data.labels = data.map(String);
+                myChart.update();
+            }
+            myChart.data.datasets[0].backgroundColor = '#a7f3d0';
+            myChart.update();
+        }
+
+        function reset() { data = [64, 34, 25, 12, 22, 11, 90]; init(); }
+        window.onload = init;
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<script>
+        let myChart;
+        let data = [64, 34, 25, 12, 22, 11, 90];
+
+        function init() {
+            const ctx = document.getElementById('sortChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(String),
+                    datasets: [{ data: data, backgroundColor: '#38bdf8', borderRadius: 5 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        async function startQuickSort() {
+            await quickSortLogic(0, data.length - 1);
+            myChart.data.datasets[0].backgroundColor = '#a7f3d0';
+            myChart.update();
+        }
+
+        async function quickSortLogic(low, high) {
+            if (low < high) {
+                let pi = await partition(low, high);
+                await quickSortLogic(low, pi - 1);
+                await quickSortLogic(pi + 1, high);
+            }
+        }
+
+        async function partition(low, high) {
+            let pivot = data[high];
+            let i = low - 1;
+
+            for (let j = low; j < high; j++) {
+                // 高亮顯示：粉色是基準點，黃色是正在比較的
+                myChart.data.datasets[0].backgroundColor = data.map((_, idx) => {
+                    if (idx === high) return '#ec4899'; 
+                    if (idx === j) return '#facc15';
+                    return '#38bdf8';
+                });
+                myChart.update();
+                await new Promise(res => setTimeout(res, 400));
+
+                if (data[j] < pivot) {
+                    i++;
+                    [data[i], data[j]] = [data[j], data[i]];
+                    myChart.data.datasets[0].data = data;
+                    myChart.update();
+                }
+            }
+            [data[i + 1], data[high]] = [data[high], data[i + 1]];
+            myChart.data.datasets[0].data = data;
+            myChart.data.labels = data.map(String);
+            myChart.update();
+            await new Promise(res => setTimeout(res, 400));
+            return i + 1;
+        }
+
+        function reset() { data = [64, 34, 25, 12, 22, 11, 90]; init(); }
+        window.onload = init;
+    </script>
